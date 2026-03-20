@@ -949,6 +949,9 @@ function createWindow() {
     },
   });
 
+  // Use 'screen-saver' level for reliable always-on-top on Windows 10.
+  // The default 'floating' level can be overridden by other topmost windows.
+  win.setAlwaysOnTop(true, "screen-saver");
   win.setFocusable(false);
   win.loadFile(path.join(__dirname, "index.html"));
   win.showInactive();
@@ -1032,11 +1035,11 @@ function createWindow() {
   });
 
   // ── Periodic alwaysOnTop refresh (Windows DWM can drop z-order) ──
-  // Use moveTop() instead of setAlwaysOnTop(false→true) to avoid a brief
-  // gap where the window loses TOPMOST status — that gap lets other windows
-  // slip above Clawd during window switches.
+  // Re-assert 'screen-saver' level periodically — Windows 10 DWM can
+  // demote the z-order after display changes or fullscreen app exits.
   moveTopTimer = setInterval(() => {
     if (win && !win.isDestroyed()) {
+      win.setAlwaysOnTop(true, "screen-saver");
       win.moveTop();
     }
   }, 30000); // every 30s
